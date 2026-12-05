@@ -1,0 +1,1899 @@
+{
+  "Demo B 班機延誤：照劇本答完": [
+    {
+      "said": "颱風來了，回台灣的班機延誤，我現在在成田機場",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "成田機場",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "reason",
+            "label": "延誤原因",
+            "value": "天候",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "14:00",
+      "reply": {
+        "message": "實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "14:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "22:00",
+      "reply": {
+        "message": "實際是哪一天起飛的？（例如 2026/11/04）",
+        "quick_replies": [
+          "2027/09/07",
+          "2027/09/08",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act",
+            "label": "實際起飛時間",
+            "value": "22:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "有搭乘航空公司安排的第一班替代班機嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act_date",
+            "label": "實際起飛日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [
+          {
+            "insurance_code": "FUBON03",
+            "article_no": 21,
+            "score": null
+          }
+        ],
+        "incident_type_code": "flight_delay",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "first_alt",
+            "label": "是否搭第一班替代班機",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第三章 班機延誤保險(定額給付-累進式)",
+            "subsection": null,
+            "reason": "延誤四小時以上可申請班機延誤保險金",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    }
+  ],
+  "Demo B 問完後：條款問答、更正原定時間、更正時數、新狀況": [
+    {
+      "said": "颱風來了，回台灣的班機延誤，我現在在成田機場",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "成田機場",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "reason",
+            "label": "延誤原因",
+            "value": "天候",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "14:00",
+      "reply": {
+        "message": "實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "14:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "22:00",
+      "reply": {
+        "message": "實際是哪一天起飛的？（例如 2026/11/04）",
+        "quick_replies": [
+          "2027/09/07",
+          "2027/09/08",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act",
+            "label": "實際起飛時間",
+            "value": "22:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "有搭乘航空公司安排的第一班替代班機嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act_date",
+            "label": "實際起飛日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [
+          {
+            "insurance_code": "FUBON03",
+            "article_no": 21,
+            "score": null
+          }
+        ],
+        "incident_type_code": "flight_delay",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "first_alt",
+            "label": "是否搭第一班替代班機",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第三章 班機延誤保險(定額給付-累進式)",
+            "subsection": null,
+            "reason": "延誤四小時以上可申請班機延誤保險金",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    },
+    {
+      "said": "延誤 8 小時可以賠多少？",
+      "reply": {
+        "message": "依條款回答",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "我講錯了，原定是 13:00",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [
+          {
+            "insurance_code": "FUBON03",
+            "article_no": 21,
+            "score": null
+          }
+        ],
+        "incident_type_code": "flight_delay",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "13:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第三章 班機延誤保險(定額給付-累進式)",
+            "subsection": null,
+            "reason": "延誤四小時以上可申請班機延誤保險金",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    },
+    {
+      "said": "其實只有兩個小時",
+      "reply": {
+        "message": "依條款回答",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "另外我的行李也被偷了",
+      "reply": {
+        "message": "偵測到新狀況。請按左側的「＋有新狀況」，我會幫您另外整理；如果是要更正這次的內容，可以直接告訴我哪裡不對。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "Demo A 就醫：照劇本答完": [
+    {
+      "said": "昨晚吃完生魚片開始上吐下瀉，今天早上去新宿的診所看醫生，說是急性腸胃炎",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "medical",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "新宿",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "kind",
+            "label": "生病或受傷",
+            "value": "生病",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "有住院嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "否",
+      "reply": {
+        "message": "醫療費已經先付了嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "hosp",
+            "label": "是否住院",
+            "value": "否",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": "medical",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "paid",
+            "label": "是否已支付醫療費",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "CHUBB04",
+            "section": null,
+            "subsection": null,
+            "reason": "海外突發疾病門診可申請醫療保險金，依收據在保單額度內理賠；出發前九十日內曾就同一疾病就診、或以出國就醫為目的者，依條款不賠",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    }
+  ],
+  "班機延誤短句：多題不知道、還不確定": [
+    {
+      "said": "班機延誤了",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "在哪裡發生的？城市或機場名稱就可以。",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "在桃園機場",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "桃園機場",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "還不確定",
+      "reply": {
+        "message": "實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "不知道",
+      "reply": {
+        "message": "實際是哪一天起飛的？（例如 2026/11/04）",
+        "quick_replies": [
+          "2027/09/07",
+          "2027/09/08",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act",
+            "label": "實際起飛時間",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "不清楚",
+      "reply": {
+        "message": "航空公司說延誤的原因是什麼？",
+        "quick_replies": [
+          "天候",
+          "航空公司機械問題",
+          "罷工",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act_date",
+            "label": "實際起飛日期",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "否",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。航空公司說延誤的原因是什麼？",
+        "quick_replies": [
+          "天候",
+          "航空公司機械問題",
+          "罷工",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "班機延誤：追問中更正前一題": [
+    {
+      "said": "班機延誤了，在成田機場，颱風",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "成田機場",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "reason",
+            "label": "延誤原因",
+            "value": "天候",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "14:00",
+      "reply": {
+        "message": "實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "14:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "剛剛打錯了，原定是 13:00",
+      "reply": {
+        "message": "好的，已更正。實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "13:00",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "23:30",
+      "reply": {
+        "message": "實際是哪一天起飛的？（例如 2026/11/04）",
+        "quick_replies": [
+          "2027/09/07",
+          "2027/09/08",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act",
+            "label": "實際起飛時間",
+            "value": "23:30",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "有搭乘航空公司安排的第一班替代班機嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_act_date",
+            "label": "實際起飛日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [
+          {
+            "insurance_code": "FUBON03",
+            "article_no": 21,
+            "score": null
+          }
+        ],
+        "incident_type_code": "flight_delay",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "first_alt",
+            "label": "是否搭第一班替代班機",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第三章 班機延誤保險(定額給付-累進式)",
+            "subsection": null,
+            "reason": "延誤四小時以上可申請班機延誤保險金",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    }
+  ],
+  "班機延誤：描述直接給延誤時數": [
+    {
+      "said": "班機在成田機場延誤了 6 小時，因為颱風",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "成田機場",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "reason",
+            "label": "延誤原因",
+            "value": "天候",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "班機延誤：點選延誤時數區間": [
+    {
+      "said": "班機延誤了，在成田機場，颱風",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "成田機場",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "reason",
+            "label": "延誤原因",
+            "value": "天候",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "不記得幾點，但延誤 4 小時以上",
+      "reply": {
+        "message": "有搭乘航空公司安排的第一班替代班機嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "delay_band",
+            "label": "延誤時間",
+            "value": "4 小時以上",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [
+          {
+            "insurance_code": "FUBON03",
+            "article_no": 21,
+            "score": null
+          }
+        ],
+        "incident_type_code": "flight_delay",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "first_alt",
+            "label": "是否搭第一班替代班機",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第三章 班機延誤保險(定額給付-累進式)",
+            "subsection": null,
+            "reason": "延誤四小時以上可申請班機延誤保險金",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    }
+  ],
+  "行李被偷：照順序答完": [
+    {
+      "said": "行李在大阪的飯店被偷了",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "baggage_loss",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "大阪",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "cause",
+            "label": "怎麼不見或損壞",
+            "value": "被偷、被搶或被扒",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "24 小時內有向當地警察報案嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "航空公司或飯店有賠償這些東西嗎？",
+        "quick_replies": [
+          "有",
+          "沒有",
+          "還不知道",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "police",
+            "label": "24 小時內是否報案",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "沒有",
+      "reply": {
+        "message": "遺失或損壞的是哪些東西？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "compensated",
+            "label": "業者是否賠償",
+            "value": "沒有",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "相機和衣服",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": "baggage_loss",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "what",
+            "label": "遺失或損壞的物品",
+            "value": "相機和衣服",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第六章 行李損失保險(定額給付)",
+            "subsection": null,
+            "reason": "可申請行李損失保險金；手機、珠寶、飾品、現金、票券、證件、易碎品、行李箱本身等依條款不賠",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    },
+    {
+      "said": "被偷的東西要附什麼證明？",
+      "reply": {
+        "message": "依條款回答",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "行李：模型判不出怎麼不見，問到底": [
+    {
+      "said": "行李不見了",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "baggage_loss",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "在哪裡發生的？城市或機場名稱就可以。",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "在大阪",
+      "reply": {
+        "message": "是怎麼不見或損壞的？",
+        "quick_replies": [
+          "被偷、被搶或被扒",
+          "託運行李被航空公司弄丟",
+          "託運行李被弄壞",
+          "自己弄丟或不清楚怎麼不見",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "大阪",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "託運的行李沒有出來",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。是怎麼不見或損壞的？",
+        "quick_replies": [
+          "被偷、被搶或被扒",
+          "託運行李被航空公司弄丟",
+          "託運行李被弄壞",
+          "自己弄丟或不清楚怎麼不見",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "不知道",
+      "reply": {
+        "message": "航空公司或飯店有賠償這些東西嗎？",
+        "quick_replies": [
+          "有",
+          "沒有",
+          "還不知道",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "cause",
+            "label": "怎麼不見或損壞",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "不知道",
+      "reply": {
+        "message": "遺失或損壞的是哪些東西？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "compensated",
+            "label": "業者是否賠償",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "不知道",
+      "reply": {
+        "message": "目前的資訊還無法判斷能不能理賠。需要確認：需確認行李是被偷、被搶，還是託運時被航空公司弄丟。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": "baggage_loss",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "what",
+            "label": "遺失或損壞的物品",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "FUBON03",
+            "section": "第六章 行李損失保險(定額給付)",
+            "subsection": null,
+            "reason": "需確認行李是被偷、被搶，還是託運時被航空公司弄丟",
+            "conclusion": "insufficient",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    }
+  ],
+  "就醫：受傷短句": [
+    {
+      "said": "我骨折了",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "medical",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "9/7",
+      "reply": {
+        "message": "在哪裡發生的？城市或機場名稱就可以。",
+        "quick_replies": [
+          "日本",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "2027/09/07",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "東京",
+      "reply": {
+        "message": "是生病，還是受傷？",
+        "quick_replies": [
+          "生病",
+          "受傷",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "東京",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "受傷",
+      "reply": {
+        "message": "有住院嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "kind",
+            "label": "生病或受傷",
+            "value": "受傷",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "是",
+      "reply": {
+        "message": "醫療費已經先付了嗎？",
+        "quick_replies": [
+          "是",
+          "否",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "hosp",
+            "label": "是否住院",
+            "value": "是",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "否",
+      "reply": {
+        "message": "整理好了。這次的狀況可能符合理賠，下方列出要準備的文件，請依序完成。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": "medical",
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "paid",
+            "label": "是否已支付醫療費",
+            "value": "否",
+            "sort_order": 0
+          }
+        ],
+        "clauses": [
+          {
+            "insurance_code": "CHUBB02",
+            "section": null,
+            "subsection": null,
+            "reason": "海外傷害醫療可申請醫療保險金，自事故發生日起一百八十日內就醫，依收據在保單額度內理賠；故意行為、犯罪行為、酒後駕車等除外責任依條款不賠，必要時保險公司會要求提供意外傷害事故證明",
+            "conclusion": "applicable",
+            "amount_note": "方案所載額度，實際以保單為準"
+          }
+        ],
+        "todos": null,
+        "todo_applicability": [],
+        "finished": true
+      }
+    }
+  ],
+  "不支援的類型：班機取消": [
+    {
+      "said": "班機被取消了",
+      "reply": {
+        "message": "這類狀況目前無法協助判斷，建議直接詢問保險公司。如果沒有其他狀況，可以直接回首頁。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "守門：和理賠無關": [
+    {
+      "said": "推薦我東京好吃的拉麵",
+      "reply": {
+        "message": "您目前描述的情況沒有可以申請理賠的項目。如果還有其他狀況，可以直接重新描述；或回首頁。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "守門：不確定": [
+    {
+      "said": "今天好累",
+      "reply": {
+        "message": "想先確認一下，這和旅途中的事故或保險理賠有關嗎？可以說說發生了什麼事。",
+        "quick_replies": [],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ],
+  "同一題一直答不出來：問滿上限記不知道": [
+    {
+      "said": "班機延誤了，在成田機場，颱風",
+      "reply": {
+        "message": "這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "event_type",
+            "label": "事故類型",
+            "value": "flight_delay",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "place",
+            "label": "發生地點",
+            "value": "成田機場",
+            "sort_order": 0
+          },
+          {
+            "fact_key": "reason",
+            "label": "延誤原因",
+            "value": "天候",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "嗯",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "嗯",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。這件事是哪一天發生的？（當地日期）",
+        "quick_replies": [
+          "2027/09/06",
+          "2027/09/11",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "嗯",
+      "reply": {
+        "message": "原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "date",
+            "label": "發生日期",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "嗯",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "否",
+      "reply": {
+        "message": "這題我沒有聽懂，可以直接點選下方的選項，不確定也可以點「不知道」。原本預定幾點起飛？",
+        "quick_replies": [
+          "不記得幾點，但延誤 4 小時以上",
+          "延誤不到 4 小時",
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "否",
+      "reply": {
+        "message": "實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [
+          {
+            "fact_key": "dep_plan",
+            "label": "原定起飛時間",
+            "value": "不知道",
+            "sort_order": 0
+          }
+        ],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    },
+    {
+      "said": "否",
+      "reply": {
+        "message": "這題我沒有聽懂，可以換個說法告訴我，不確定也可以點「不知道」。實際是幾點起飛的？",
+        "quick_replies": [
+          "不知道"
+        ],
+        "citations": [],
+        "incident_type_code": null,
+        "title": null,
+        "facts": [],
+        "clauses": null,
+        "todos": null,
+        "todo_applicability": [],
+        "finished": false
+      }
+    }
+  ]
+}
