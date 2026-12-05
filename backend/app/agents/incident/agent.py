@@ -14,6 +14,7 @@ from typing import Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from app.agents.incident import flow
+from app.agents.incident.incident_types import INCIDENT_TYPES, IncidentType
 from app.agents.incident.judge import (
     ACTUAL_DATE_KEY,
     CAUSE_KEY,
@@ -21,21 +22,12 @@ from app.agents.incident.judge import (
     DATE_INFERRED_LABEL,
     DELAY_BAND_KEY,
     DELAY_HOURS_KEY,
-    ILLNESS,
-    ILLNESS_CODE,
-    INJURY,
-    INJURY_CODE,
-    KIND_KEY,
     PLANNED_DATE_KEY,
     DateBackfill,
-    Judgement,
     align_year,
     backfilled_date,
     backfilled_stated_date,
     explicit_date,
-    judge_baggage_loss,
-    judge_flight_delay,
-    judge_medical,
     parse_date,
     parse_delay_hours,
     relative_actual_date,
@@ -68,24 +60,6 @@ MAX_ASKS = 3  # 同一題最多問幾次
 MAX_TOTAL_ASKS = 15  # 整段追問最多幾輪（必問欄位 8 題，留重問空間）
 
 
-# judge.py 的規則依班機延誤保險的承保範圍與特別不保事項寫成。條文庫裡所有對得到班機延誤的
-# 險種都已逐條核對（11/08），這三條只有用字差異（「本保險契約」／「本契約」等）：
-# 富邦 FUBON03、TA46（保單代碼建的富邦享樂）、安達 CHUBB05、臺產 TFMI01 第 21–23 條，
-# 華南 HUANAN01 第 27–29 條。之後新增的險種要先核對再加進來，沒加的不套用規則
-# 行李損失（#231）同樣逐條核對過：FUBON03、TA49、CHUBB05、TFMI01 第 30–35 條，HUANAN01 第 36–41 條
-JUDGED_INSURANCE_CODES = {
-    flow.FLIGHT_DELAY: frozenset({"FUBON03", "TA46", "CHUBB05", "TFMI01", "HUANAN01"}),
-    flow.BAGGAGE_LOSS: frozenset({"FUBON03", "TA49", "CHUBB05", "TFMI01", "HUANAN01"}),
-    # 就醫只核對了安達的兩個險種：海外突發疾病健康保險（乙型）CHUBB04 第 4、5、6、8 條（11/14），
-    # 傷害醫療保險 CHUBB02 第 1～4 條與主約 CHUBB01 第 2、9 條（#546）；
-    # 食物中毒慰問與其他公司的就醫條文還沒核對，對到的一律資訊不足
-    flow.MEDICAL: frozenset({"CHUBB04", "CHUBB02"}),
-}
-# 各事故類型的判斷規則（所有險種共用同一個結論）；就醫依險種分開判斷，見 `_conclude` 的 `verdict_of`
-JUDGES = {
-    flow.FLIGHT_DELAY: judge_flight_delay,
-    flow.BAGGAGE_LOSS: judge_baggage_loss,
-}
 OTHER_INSURER_REASON = "這項保障需要由保險公司確認是否符合，建議直接詢問保險公司"
 AMOUNT_NOTE = "方案所載額度，實際以保單為準"  # 不計算金額（spec #128）
 
@@ -218,12 +192,6 @@ class QAResult:
 Gate = Callable[[str], Awaitable[str]]
 Extract = Callable[[str, list[FieldView]], Awaitable[ExtractResult]]
 Answer = Callable[[str, IncidentContext, AgentServices], Awaitable[QAResult]]
-
-CITATION_QUERIES = {
-    flow.FLIGHT_DELAY: "班機延誤 承保範圍 理賠文件",
-    flow.BAGGAGE_LOSS: "行李損失 承保範圍 理賠文件",
-    flow.MEDICAL: "海外突發疾病 承保範圍 理賠文件",
-}
 
 
 def citations_of(rules: list[RuleRef]) -> list[Citation]:
@@ -385,33 +353,18 @@ def _with_relative_date(
 
 
 def _coverages_of(
-    ctx: IncidentContext, event: EventTypeView, type_code: str
+    ctx: IncidentContext, event: EventTypeView, kind: IncidentType
 ) -> list[CoverageRef]:
     """這個事件有哪些保障要下結論：平台有給就用平台的。
 
     平台依章名比對事故類型的保障，整份險種（沒有章名）的比對不到，例如安達的海外突發疾病，
-    就醫事件拿到的保障是空的（#233）。平台給空的、而且是就醫，才從保單的保障裡挑出已核對的險種；
-    其他事故類型不補。平台修好之後這條退路就走不到，不會兩套邏輯同時生效。
+    就醫事件拿到的保障是空的（#233）。平台給空的、而且這個類型開了退路（目前只有就醫），才從保單的
+    保障裡挑出已核對的險種。平台修好之後這條退路就走不到，不會兩套邏輯同時生效。
     """
-    if event.coverages or type_code != flow.MEDICAL:
+    if event.coverages or not kind.fallback_to_policy_coverages:
         return event.coverages
-    judged = JUDGED_INSURANCE_CODES[type_code]
+    judged = kind.judged_insurance_codes
     return [c for c in ctx.policy.coverages if c.insurance_code in judged]
-
-
-def _medical_matching(
-    coverages: list[CoverageRef], known: dict[str, str]
-) -> list[CoverageRef]:
-    """就醫：生病或受傷已確定時，只留符合的險種（生病 CHUBB04、受傷 CHUBB02），拿掉另一個已核對的就醫險種。
-
-    不符的險種列出來只會多一列紅色的「不在保障範圍」（Demo 的急性腸胃炎事故卡不該出現傷害醫療，#546）。
-    保單沒有符合的險種時不拿，照舊列出不符的並寫明原因，免得整張卡變成沒有就醫保障；
-    還不知道生病或受傷時兩個都留。其他險種（沒核對的）不動。"""
-    match = {ILLNESS: ILLNESS_CODE, INJURY: INJURY_CODE}.get(known.get(KIND_KEY, ""))
-    if match is None or not any(c.insurance_code == match for c in coverages):
-        return coverages
-    other = ({ILLNESS_CODE, INJURY_CODE} - {match}).pop()
-    return [c for c in coverages if c.insurance_code != other]
 
 
 def _clock_times_fix(text: str, known: dict[str, str]) -> dict[str, str]:
@@ -537,6 +490,112 @@ def _apply_changes(
             known[f.key] = value
             updates.append(FactUpdate(fact_key=f.key, label=f.name, value=value))
     return updates
+
+
+def _revised_answers(
+    ctx: IncidentContext,
+    text: str,
+    known: dict[str, str],
+    raw: dict[str, str],
+    fields: list[FieldView],
+    type_code: str,
+    *,
+    fill_dates: bool,
+) -> tuple[dict[str, str], DateBackfill | None]:
+    """更正先前答過的題目時，把取出的答案整理成要寫回的值（問答中與追問中共用）。
+
+    順序固定：旅客明講的日期 →（`fill_dates`）回填事故日、補實際起飛日期 → 「隔天」等相對日期。
+    回填要在相對日期之前，「隔天」才有原定日期可以換算（#451）。
+
+    `fill_dates` 只有問答中的更正（`_node_revise`）開；追問中的更正（`_node_understand`）
+    目前不回填、不補日期。兩邊不同是重構前就有的行為，要不要統一另外決定，不在重構裡改。
+    """
+    answers = _with_explicit_date(ctx, text, dict(raw), fields, current=False)
+    backfill = None
+    if fill_dates:
+        # 事故日期缺或「不知道」：先回填，後面的實際日期預設與「隔天」換算才有原定日期可用（#451）
+        backfill = _date_backfill(ctx, text, known, answers, type_code)
+        if backfill:
+            answers[PLANNED_DATE_KEY] = backfill.date
+        if any(f.key == ACTUAL_DATE_KEY for f in fields):
+            answers = _default_actual_date(
+                known, answers
+            )  # 模型取出的時間也補日期（#433）
+    answers = _with_relative_date(text, known, answers, fields)
+    return answers, backfill
+
+
+def _revision_updates(
+    text: str,
+    known: dict[str, str],
+    answers: dict[str, str],
+    fields: list[FieldView],
+    type_code: str,
+    backfill: DateBackfill | None,
+) -> list[FactUpdate]:
+    """把更正寫進 `known`，回傳要寫回的狀況；沒有欄位變動時，班機延誤再看旅客是不是直接說了時數。"""
+    updates = _apply_changes(fields, answers, known)
+    if any(u.fact_key == PLANNED_DATE_KEY for u in updates):
+        updates += _date_inferred_fact(backfill, known)
+    if not updates and type_code == flow.FLIGHT_DELAY:
+        if fix := _stated_hours_fix(text, known):
+            updates = [fix]
+    return updates
+
+
+def _decide_type(said_by_llm: str | None, text: str) -> str | None:
+    """第一句描述的事故類型。LLM 回支援的類型就用 LLM 的；回不支援的（或沒回），但關鍵字猜得到
+    支援的類型就用關鍵字的（「我骨折了」LLM 可能回不支援的類型，#548）；兩個都不支援就回不支援的
+    那個（或 None），由呼叫端回固定訊息。"""
+    guessed = flow.guess_type(text)
+    if said_by_llm in flow.SUPPORTED_TYPES:
+        return said_by_llm
+    if guessed in flow.SUPPORTED_TYPES:
+        return guessed
+    return said_by_llm or guessed
+
+
+def _with_keyword_guesses(
+    text: str, pending: list[FieldView], answers: dict[str, str]
+) -> None:
+    """LLM 沒取出的「行李怎麼不見」與「延誤原因」，由程式依關鍵字補上（就地更新 `answers`）。"""
+    if any(f.key == CAUSE_KEY for f in pending) and CAUSE_KEY not in answers:
+        if cause := flow.guess_cause(text):
+            answers[CAUSE_KEY] = cause
+    reason_field = next((f for f in pending if f.key == flow.REASON_KEY), None)
+    if reason_field and flow.REASON_KEY not in answers:
+        if reason := flow.guess_reason(text, reason_field):
+            answers[flow.REASON_KEY] = reason
+
+
+def _with_backfilled_date(
+    ctx: IncidentContext,
+    text: str,
+    known: dict[str, str],
+    answers: dict[str, str],
+    type_code: str,
+    updates: list[FactUpdate],
+) -> list[FactUpdate]:
+    """事故日期答過「不知道」（算已回答，不會再問）：這句話給了日期就回填（#451）。
+
+    回填的日期取代這輪原本要寫的事故日期；用實際起飛日期推定的另記一筆。"""
+    backfill = _date_backfill(ctx, text, known, answers, type_code, asking_planned=True)
+    if not backfill:
+        return updates
+    label = next(
+        (
+            f.name
+            for f in flow.required_fields(ctx, type_code)
+            if f.key == PLANNED_DATE_KEY
+        ),
+        "事故發生日期",
+    )
+    known[PLANNED_DATE_KEY] = backfill.date
+    updates = [u for u in updates if u.fact_key != PLANNED_DATE_KEY]
+    updates.append(
+        FactUpdate(fact_key=PLANNED_DATE_KEY, label=label, value=backfill.date)
+    )
+    return updates + _date_inferred_fact(backfill, known)
 
 
 class TurnState(TypedDict):
@@ -707,24 +766,18 @@ class IncidentAgentV1:
         if result.new_situation:
             reply = IncidentReply(message=NEW_SITUATION_MESSAGE)
             return {"reply": reply, "updates": [], "type_code": type_code}
-        answers = _with_explicit_date(
-            ctx, state["text"], dict(result.answers), fields, current=False
+        answers, backfill = _revised_answers(
+            ctx,
+            state["text"],
+            known,
+            result.answers,
+            fields,
+            type_code,
+            fill_dates=True,
         )
-        # 事故日期缺或「不知道」：先回填，後面的實際日期預設與「隔天」換算才有原定日期可用（#451）
-        backfill = _date_backfill(ctx, state["text"], known, answers, type_code)
-        if backfill:
-            answers[PLANNED_DATE_KEY] = backfill.date
-        if any(f.key == ACTUAL_DATE_KEY for f in fields):
-            answers = _default_actual_date(
-                known, answers
-            )  # 模型取出的時間也補日期（#433）
-        answers = _with_relative_date(state["text"], known, answers, fields)
-        updates = _apply_changes(fields, answers, known)
-        if any(u.fact_key == PLANNED_DATE_KEY for u in updates):
-            updates += _date_inferred_fact(backfill, known)
-        if not updates and type_code == flow.FLIGHT_DELAY:
-            if fix := _stated_hours_fix(state["text"], known):
-                updates = [fix]
+        updates = _revision_updates(
+            state["text"], known, answers, fields, type_code, backfill
+        )
         if not updates:
             verdict = await self._classify(ctx, state["masked"])
             if verdict == "unrelated":
@@ -800,16 +853,7 @@ class IncidentAgentV1:
             ExtractResult() if skip_llm else await self._extract(masked, candidates)
         )
         if type_code is None:
-            # LLM 回支援的類型就用 LLM 的；回不支援的（或沒回），但關鍵字猜得到支援的類型就用關鍵字的
-            # （「我骨折了」LLM 可能回不支援的類型，#548）；兩個都不支援才往下回固定訊息
-            guessed = flow.guess_type(text)
-            type_code = (
-                result.event_type
-                if result.event_type in flow.SUPPORTED_TYPES
-                else guessed
-                if guessed in flow.SUPPORTED_TYPES
-                else result.event_type or guessed
-            )
+            type_code = _decide_type(result.event_type, text)
             if type_code not in flow.SUPPORTED_TYPES:
                 # 只支援班機延誤與行李遺失（#231）；其他狀況照規格 7.2 回固定訊息，不建立事故
                 return {"reply": IncidentReply(message=UNSUPPORTED_MESSAGE)}
@@ -850,48 +894,20 @@ class IncidentAgentV1:
                 if f.key in known and f.key != flow.EVENT_TYPE_KEY
             ]
             fixes = await self._revise(masked, done)
-            fixed = _with_explicit_date(
-                ctx, text, dict(fixes.answers), done, current=False
+            fixed, _ = _revised_answers(
+                ctx, text, known, fixes.answers, done, type_code, fill_dates=False
             )
-            fixed = _with_relative_date(text, known, fixed, done)
-            revised = _apply_changes(done, fixed, known)
-            if not revised and type_code == flow.FLIGHT_DELAY:
-                if fix := _stated_hours_fix(text, known):
-                    revised = [fix]
+            revised = _revision_updates(text, known, fixed, done, type_code, None)
             updates += revised
 
-        if any(f.key == CAUSE_KEY for f in pending) and CAUSE_KEY not in answers:
-            if cause := flow.guess_cause(text):
-                answers[CAUSE_KEY] = cause
-
-        reason_field = next((f for f in pending if f.key == flow.REASON_KEY), None)
-        if reason_field and flow.REASON_KEY not in answers:
-            if reason := flow.guess_reason(text, reason_field):
-                answers[flow.REASON_KEY] = reason
+        _with_keyword_guesses(text, pending, answers)
 
         for f in pending:
             value = answers.get(f.key)
             if value:
                 known[f.key] = value
                 updates.append(FactUpdate(fact_key=f.key, label=f.name, value=value))
-        if backfill := _date_backfill(
-            ctx, text, known, answers, type_code, asking_planned=True
-        ):
-            # 事故日期答過「不知道」（算已回答，不會再問）：這句話給了日期就回填（#451）
-            label = next(
-                (
-                    f.name
-                    for f in flow.required_fields(ctx, type_code)
-                    if f.key == PLANNED_DATE_KEY
-                ),
-                "事故發生日期",
-            )
-            known[PLANNED_DATE_KEY] = backfill.date
-            updates = [u for u in updates if u.fact_key != PLANNED_DATE_KEY]
-            updates.append(
-                FactUpdate(fact_key=PLANNED_DATE_KEY, label=label, value=backfill.date)
-            )
-            updates += _date_inferred_fact(backfill, known)
+        updates = _with_backfilled_date(ctx, text, known, answers, type_code, updates)
         if not revised:
             self._give_up_on_stuck(ctx, type_code, known, updates)
         return {
@@ -946,19 +962,10 @@ class IncidentAgentV1:
     ) -> IncidentReply:
         """必問欄位都有答案：回報事故類型與每項保障的結論，平台依結論建立待辦（契約 v2）。"""
         event = next(t for t in ctx.event_types if t.code == type_code)
-        coverages = _coverages_of(ctx, event, type_code)
-        if type_code == flow.MEDICAL:
-            # 要在算 codes、scope（出處）之前拿掉：出處只查列出的險種
-            coverages = _medical_matching(coverages, known)
+        kind = INCIDENT_TYPES[type_code]
+        # 要在算 codes、scope（出處）之前收斂：出處只查列出的險種
+        coverages = kind.narrow_coverages(_coverages_of(ctx, event, kind), known)
         start, end = ctx.policy.start_date, ctx.policy.end_date
-
-        def verdict_of(insurance_code: str) -> Judgement:
-            # 就醫依險種分開判斷（突發疾病 CHUBB04、傷害醫療 CHUBB02）；
-            # 班機延誤、行李所有險種條文相同，共用同一個結論
-            if type_code == flow.MEDICAL:
-                return judge_medical(known, start, end, insurance_code)
-            return JUDGES[type_code](known, start, end)
-
         clauses = [
             ClauseUpdate(
                 insurance_code=c.insurance_code,
@@ -976,8 +983,8 @@ class IncidentAgentV1:
                 amount_note=AMOUNT_NOTE,
             )
             for c in coverages
-            for checked in [c.insurance_code in JUDGED_INSURANCE_CODES[type_code]]
-            for verdict in [verdict_of(c.insurance_code)]
+            for checked in [c.insurance_code in kind.judged_insurance_codes]
+            for verdict in [kind.judge(known, start, end, c.insurance_code)]
         ]
         applicable = any(c.conclusion == "applicable" for c in clauses)
         todo_applicability = todo_changes(ctx, known, applicable)
@@ -985,7 +992,7 @@ class IncidentAgentV1:
         scope = {(c.insurance_code, c.section, c.subsection) for c in coverages}
         rules = (
             await _timed("查出處", services.search_rules)(
-                CITATION_QUERIES[type_code], insurance_codes=codes, k=5
+                kind.citation_query, insurance_codes=codes, k=5
             )
             if codes
             else []

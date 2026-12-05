@@ -130,14 +130,8 @@ def _applies(field: FieldView, known: dict[str, str]) -> bool:
     return True
 
 
-def required_fields(ctx: IncidentContext, type_code: str) -> list[FieldView]:
-    type_fields = next((t.fields for t in ctx.event_types if t.code == type_code), [])
-    if type_code == BAGGAGE_LOSS:
-        return [*ctx.common_fields, *_baggage_fields(type_fields)]
-    if type_code == MEDICAL:
-        return [*ctx.common_fields, *_with_yes_no(type_fields)]
-    if type_code != FLIGHT_DELAY:
-        return [*ctx.common_fields, *type_fields]
+def _flight_delay_fields(type_fields: list[FieldView]) -> list[FieldView]:
+    """問完實際起飛時間緊接著問實際日期；最後問是否搭第一班替代班機。"""
     fields: list[FieldView] = []
     for f in type_fields:
         fields.append(f)
@@ -145,7 +139,22 @@ def required_fields(ctx: IncidentContext, type_code: str) -> list[FieldView]:
             fields.append(ACTUAL_DEPARTURE_DATE)
     if ACTUAL_DEPARTURE_DATE not in fields:
         fields.append(ACTUAL_DEPARTURE_DATE)
-    return [*ctx.common_fields, *fields, FIRST_ALTERNATIVE]
+    return [*fields, FIRST_ALTERNATIVE]
+
+
+# 各事故類型怎麼調整目錄給的追問欄位（補 5 號自己加的題目、調順序、補選項）；沒列的照目錄原樣
+_ARRANGE_FIELDS = {
+    FLIGHT_DELAY: _flight_delay_fields,
+    BAGGAGE_LOSS: _baggage_fields,
+    MEDICAL: _with_yes_no,
+}
+
+
+def required_fields(ctx: IncidentContext, type_code: str) -> list[FieldView]:
+    """共同欄位在前，接著這個類型的欄位（依 `_ARRANGE_FIELDS` 調整過）。"""
+    type_fields = next((t.fields for t in ctx.event_types if t.code == type_code), [])
+    arrange = _ARRANGE_FIELDS.get(type_code)
+    return [*ctx.common_fields, *(arrange(type_fields) if arrange else type_fields)]
 
 
 TIME_FIELDS = ("dep_plan", "dep_act", ACTUAL_DATE_KEY)
