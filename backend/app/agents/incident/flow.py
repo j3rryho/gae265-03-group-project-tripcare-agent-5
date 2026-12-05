@@ -183,11 +183,23 @@ _THEFT_WORDS = ("被偷", "偷走", "小偷", "被搶", "搶走", "被扒", "扒
 _NOT_THEFT_WORDS = ("沒有被", "沒被", "不是被")
 
 
+_CHECKED_DAMAGED_WORDS = ("弄壞", "損壞", "壞掉", "摔壞", "破掉", "破了")
+_CHECKED_LOST_WORDS = ("沒有出來", "沒出來", "不見", "遺失", "弄丟", "找不到")
+
+
 def guess_cause(text: str) -> str | None:
-    """LLM 常對不到「被偷、被搶或被扒」這個選項，明確說被偷被搶時由程式對到；有否定就不猜。"""
+    """LLM 常對不到選項時的退路：明確說被偷被搶對到「被偷、被搶或被扒」；
+    說「託運」加沒出來、不見對到託運行李被弄丟，加弄壞、破掉對到託運行李損壞。有否定就不猜。"""
     if any(w in text for w in _NOT_THEFT_WORDS):
         return None
-    return THEFT if any(w in text for w in _THEFT_WORDS) else None
+    if any(w in text for w in _THEFT_WORDS):
+        return THEFT
+    if "託運" in text:
+        if any(w in text for w in _CHECKED_DAMAGED_WORDS):
+            return CHECKED_DAMAGED
+        if any(w in text for w in _CHECKED_LOST_WORDS):
+            return CHECKED_LOST
+    return None
 
 
 # 問「原本預定幾點起飛？」時多給兩個選項：條款只在意延誤有沒有滿門檻，旅客不記得幾點時
