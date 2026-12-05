@@ -33,6 +33,7 @@ from app.agents.incident.judge import (
     backfilled_date,
     backfilled_stated_date,
     explicit_date,
+    has_clock_time,
     judge_baggage_loss,
     judge_flight_delay,
     judge_medical,
@@ -697,39 +698,56 @@ class IncidentAgentV1:
                 "type_code": type_code,
                 "lead": lead,
             }
-        result = (
-            ExtractResult(answers=clock)
-            if clock
-            else await self._revise(
+
+        def changes(result: ExtractResult) -> list[FactUpdate]:
+            answers = _with_explicit_date(
+                ctx, state["text"], dict(result.answers), fields, current=False
+            )
+            # 事故日期缺或「不知道」：先回填，後面的實際日期預設與「隔天」換算才有原定日期可用（#451）
+            backfill = _date_backfill(ctx, state["text"], known, answers, type_code)
+            if backfill:
+                answers[PLANNED_DATE_KEY] = backfill.date
+            if any(f.key == ACTUAL_DATE_KEY for f in fields):
+                answers = _default_actual_date(
+                    known, answers
+                )  # 模型取出的時間也補日期（#433）
+            answers = _with_relative_date(state["text"], known, answers, fields)
+            updates = _apply_changes(fields, answers, known)
+            if any(u.fact_key == PLANNED_DATE_KEY for u in updates):
+                updates += _date_inferred_fact(backfill, known)
+            return updates
+
+        def asked_model() -> Awaitable[ExtractResult]:
+            return self._revise(
                 f"【這次的事件】{event}\n【旅客說】{state['masked']}", fields
             )
-        )
+
+        result = ExtractResult(answers=clock) if clock else await asked_model()
         if result.new_situation:
             reply = IncidentReply(message=NEW_SITUATION_MESSAGE)
             return {"reply": reply, "updates": [], "type_code": type_code}
-        answers = _with_explicit_date(
-            ctx, state["text"], dict(result.answers), fields, current=False
-        )
-        # 事故日期缺或「不知道」：先回填，後面的實際日期預設與「隔天」換算才有原定日期可用（#451）
-        backfill = _date_backfill(ctx, state["text"], known, answers, type_code)
-        if backfill:
-            answers[PLANNED_DATE_KEY] = backfill.date
-        if any(f.key == ACTUAL_DATE_KEY for f in fields):
-            answers = _default_actual_date(
-                known, answers
-            )  # 模型取出的時間也補日期（#433）
-        answers = _with_relative_date(state["text"], known, answers, fields)
-        updates = _apply_changes(fields, answers, known)
-        if any(u.fact_key == PLANNED_DATE_KEY for u in updates):
-            updates += _date_inferred_fact(backfill, known)
+        updates = changes(result)
+        if clock and not updates:
+            # 程式取到的時間都跟記錄一樣（「原本14:00，後面……」只抓到記過的原定）：沒有更正到
+            # 任何東西，照常交給模型，不直接當成沒看懂（#595）
+            result = await asked_model()
+            if result.new_situation:
+                reply = IncidentReply(message=NEW_SITUATION_MESSAGE)
+                return {"reply": reply, "updates": [], "type_code": type_code}
+            updates = changes(result)
         if not updates and type_code == flow.FLIGHT_DELAY:
             if fix := _stated_hours_fix(state["text"], known):
                 updates = [fix]
         if not updates:
             verdict = await self._classify(ctx, state["masked"])
-            if verdict == "unrelated":
+            # 班機延誤的事故、句子裡有 HH:MM：多半在講起飛時間，守門說無關也不擋，
+            # 交給條款問答，不回「沒有看懂」（#595）
+            talks_time = type_code == flow.FLIGHT_DELAY and has_clock_time(
+                state["text"]
+            )
+            if verdict == "unrelated" and not talks_time:
                 return {"reply": IncidentReply(message=NOT_UNDERSTOOD_MESSAGE)}
-            if verdict in GATE_MESSAGES:
+            if verdict in GATE_MESSAGES and not (verdict == "unrelated" and talks_time):
                 return {"reply": IncidentReply(message=GATE_MESSAGES[verdict])}
         return {"known": known, "updates": updates, "type_code": type_code}
 
