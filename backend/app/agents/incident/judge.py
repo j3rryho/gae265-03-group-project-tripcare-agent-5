@@ -77,9 +77,18 @@ _DIGITS = {
     "八": 8,
     "九": 9,
 }
+# 數字前後可以有空白：「延誤 6 小時」「延誤了 6 小時」（和 _STATED_DURATION 一致）
 _DURATION = re.compile(
-    r"延誤了?(?:約|大約)?([0-9]+|[零一二兩三四五六七八九十]+)個?(?:小時|鐘頭)"
+    r"延誤了?\s*(?:約|大約)?\s*([0-9]+|[零一二兩三四五六七八九十]+)\s*個?\s*(?:小時|鐘頭)"
 )
+# 全形數字與冒號換成半形，程式取時間與時數前先換（#428：「實際１６：００」）
+_HALFWIDTH = str.maketrans("０１２３４５６７８９：", "0123456789:")
+
+
+def halfwidth(text: str) -> str:
+    return text.translate(_HALFWIDTH)
+
+
 _NEGATIONS = ("沒有", "沒", "不是", "並非", "未")
 _CORRECTIONS = ("不對", "其實", "應該是", "更正", "說錯", "搞錯")
 
@@ -100,6 +109,7 @@ def parse_delay_hours(text: str) -> int | None:
     只接受明確肯定、只有一個時數的說法；遇到否定、更正或多個時數回 None，
     讓流程照常追問起飛時間（#180）。
     """
+    text = halfwidth(text)
     found = list(_DURATION.finditer(text))
     if len(found) != 1:
         return None  # 說了多個時數（可能在更正）：不猜，照常問起飛時間
@@ -145,6 +155,7 @@ def stated_delay_hours(text: str) -> int | None:
     """
     if any(mark in text for mark in _QUESTION_MARKS):
         return None
+    text = halfwidth(text)
     if not (
         any(cue in text for cue in _CORRECTION_CUES) or _ONLY_BEFORE_DELAY.search(text)
     ):
@@ -159,8 +170,8 @@ def stated_delay_hours(text: str) -> int | None:
 
 
 _CLOCK = r"([0-9]{1,2})\s*[:：]\s*([0-9]{2})"
-# 原定起飛時間的線索；「原本」只在後面接時間（中間可夾日期）時才算：「原本7/11 10:30」
-_PLANNED_WORDS = r"(?:原定|原訂|預定|原本)"
+# 原定起飛時間的線索；「原本」等只在後面接時間（中間可夾日期）時才算：「原本7/11 10:30」
+_PLANNED_WORDS = r"(?:原定|原訂|預定|原本|本來|原先|表定|原來)"
 _DATE_TEXT = r"(?:\d{4}\s*[/\-年]\s*)?\d{1,2}\s*[/\-月]\s*\d{1,2}\s*[日號]?"
 _PLANNED_CLOCK = re.compile(
     rf"{_PLANNED_WORDS}[^0-9]{{0,6}}?(?:{_DATE_TEXT}\s*)?{_CLOCK}"
@@ -168,12 +179,23 @@ _PLANNED_CLOCK = re.compile(
 _PLANNED_DATED_CLOCK = re.compile(
     rf"{_PLANNED_WORDS}[^0-9]{{0,6}}?({_DATE_TEXT})\s*{_CLOCK}"
 )
-_ACTUAL_CLOCK = re.compile(rf"實際[^0-9]{{0,6}}?{_CLOCK}")
-# 「班機被改為 22:00 起飛」「延到 22:00 才飛」：新的起飛時間，記成實際起飛時間。
-# 「預計 22:00」不算（預計還沒發生，#394）
+# 實際起飛時間的線索：「實際 16:00」「原本14:00，後面22:00起飛」「最後22:00才飛」（#595）
+_ACTUAL_WORDS = r"(?:實際|真正|後來|後面|之後|最後|最終|結果|直到|等到|終於|總算)"
+_ACTUAL_CLOCK = re.compile(rf"{_ACTUAL_WORDS}[^0-9]{{0,6}}?{_CLOCK}")
+# 「班機被改為 22:00 起飛」「延到 22:00 才飛」「拖到 22:00」：新的起飛時間，記成實際起飛時間
 _CHANGED_CLOCK = re.compile(
-    rf"(?:改為|改成|改到|延到|延至|延後到|延後至)[^0-9]{{0,6}}?{_CLOCK}"
+    r"(?:改為|改成|改到|延到|延至|延後到|延後至|延遲到|拖到|順延到|變成|換成|晚到)"
+    rf"[^0-9]{{0,6}}?{_CLOCK}"
 )
+# 「22:00 才起飛」：時間後面接「才起飛／才飛／才出發／才登機」也是實際（#595）
+_LATE_CLOCK = re.compile(rf"{_CLOCK}\s*才(?:起飛|飛|出發|登機)")
+# 線索和時間之間有這些字是推測、還沒發生，不算實際：「後來航空公司說預計 20:00」（#394）
+_NOT_YET = ("預計", "預估", "應該", "可能", "大概")
+
+
+def has_clock_time(text: str) -> bool:
+    """句子裡有 `HH:MM` 的時間（全形也算）。"""
+    return re.search(_CLOCK, halfwidth(text)) is not None
 
 
 def _clock(m: re.Match[str] | None) -> str | None:
@@ -188,26 +210,31 @@ def _clock(m: re.Match[str] | None) -> str | None:
 def stated_clock_times(text: str) -> dict[str, str]:
     """旅客直接說出的原定／實際起飛時間（例：「原訂14:00，實際16:00」），由程式取出，不經 LLM。
 
-    只認 `HH:MM`，要有「原定／原訂／預定」或「實際」當線索，回傳 `dep_plan`、`dep_act`；
-    「改為／改成／改到／延到／延至／延後到／延後至」後面接的時間也記成 `dep_act`（#433）；
-    但和「原定」取到的是同一個時間（「原定改成 13:00」）時只記成原定。
+    只認 `HH:MM`（全形也算，#428），要有原定的線索（原定、原本、本來、表定…）或實際的線索
+    （實際、後來、後面、最後、結果…，#595）才算，回傳 `dep_plan`、`dep_act`；
+    「改為／改成／延到／拖到…」後面接的時間、「22:00 才起飛」也記成 `dep_act`（#433、#595）；
+    但和原定取到的是同一個時間（「原定改成 13:00」）時只記成原定；「預計」等推測不算（#394）。
     問句（？、嗎、多少、幾）一律不算：「原定 14:00 實際 16:00 可以賠嗎？」是在問條款（#382）。
     """
     if any(mark in text for mark in _QUESTION_MARKS):
         return {}
+    text = halfwidth(text)
     planned = _PLANNED_CLOCK.search(text)
-    # 「原定改成 13:00」是在更正原定時間：「改成」取到的若和原定是同一個位置的時間，不記成實際
-    changed = next(
+    # 「原定改成 13:00」是在更正原定時間：取到的若和原定是同一個位置的時間，不記成實際；
+    # 線索和時間之間有「預計」等推測字眼也不算（#394）
+    actual = next(
         (
             m
-            for m in _CHANGED_CLOCK.finditer(text)
-            if planned is None or m.start(1) != planned.start(1)
+            for pattern in (_ACTUAL_CLOCK, _CHANGED_CLOCK, _LATE_CLOCK)
+            for m in pattern.finditer(text)
+            if (planned is None or m.start(1) != planned.start(1))
+            and not any(word in m.group(0) for word in _NOT_YET)
         ),
         None,
     )
     found = {
         "dep_plan": _clock(planned),
-        "dep_act": _clock(_ACTUAL_CLOCK.search(text) or changed),
+        "dep_act": _clock(actual),
     }
     return {k: v for k, v in found.items() if v}
 
@@ -221,7 +248,7 @@ def stated_planned_date(
     沒寫年份時年份由保險期間決定（`explicit_date`）。"""
     if any(mark in text for mark in _QUESTION_MARKS):
         return None
-    m = _PLANNED_DATED_CLOCK.search(text)
+    m = _PLANNED_DATED_CLOCK.search(halfwidth(text))
     return explicit_date(m.group(1), year, start, end) if m else None
 
 
