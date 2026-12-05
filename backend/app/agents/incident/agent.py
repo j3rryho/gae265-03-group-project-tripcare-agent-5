@@ -539,6 +539,112 @@ def _apply_changes(
     return updates
 
 
+def _revised_answers(
+    ctx: IncidentContext,
+    text: str,
+    known: dict[str, str],
+    raw: dict[str, str],
+    fields: list[FieldView],
+    type_code: str,
+    *,
+    fill_dates: bool,
+) -> tuple[dict[str, str], DateBackfill | None]:
+    """更正先前答過的題目時，把取出的答案整理成要寫回的值（問答中與追問中共用）。
+
+    順序固定：旅客明講的日期 →（`fill_dates`）回填事故日、補實際起飛日期 → 「隔天」等相對日期。
+    回填要在相對日期之前，「隔天」才有原定日期可以換算（#451）。
+
+    `fill_dates` 只有問答中的更正（`_node_revise`）開；追問中的更正（`_node_understand`）
+    目前不回填、不補日期。兩邊不同是重構前就有的行為，要不要統一另外決定，不在重構裡改。
+    """
+    answers = _with_explicit_date(ctx, text, dict(raw), fields, current=False)
+    backfill = None
+    if fill_dates:
+        # 事故日期缺或「不知道」：先回填，後面的實際日期預設與「隔天」換算才有原定日期可用（#451）
+        backfill = _date_backfill(ctx, text, known, answers, type_code)
+        if backfill:
+            answers[PLANNED_DATE_KEY] = backfill.date
+        if any(f.key == ACTUAL_DATE_KEY for f in fields):
+            answers = _default_actual_date(
+                known, answers
+            )  # 模型取出的時間也補日期（#433）
+    answers = _with_relative_date(text, known, answers, fields)
+    return answers, backfill
+
+
+def _revision_updates(
+    text: str,
+    known: dict[str, str],
+    answers: dict[str, str],
+    fields: list[FieldView],
+    type_code: str,
+    backfill: DateBackfill | None,
+) -> list[FactUpdate]:
+    """把更正寫進 `known`，回傳要寫回的狀況；沒有欄位變動時，班機延誤再看旅客是不是直接說了時數。"""
+    updates = _apply_changes(fields, answers, known)
+    if any(u.fact_key == PLANNED_DATE_KEY for u in updates):
+        updates += _date_inferred_fact(backfill, known)
+    if not updates and type_code == flow.FLIGHT_DELAY:
+        if fix := _stated_hours_fix(text, known):
+            updates = [fix]
+    return updates
+
+
+def _decide_type(said_by_llm: str | None, text: str) -> str | None:
+    """第一句描述的事故類型。LLM 回支援的類型就用 LLM 的；回不支援的（或沒回），但關鍵字猜得到
+    支援的類型就用關鍵字的（「我骨折了」LLM 可能回不支援的類型，#548）；兩個都不支援就回不支援的
+    那個（或 None），由呼叫端回固定訊息。"""
+    guessed = flow.guess_type(text)
+    if said_by_llm in flow.SUPPORTED_TYPES:
+        return said_by_llm
+    if guessed in flow.SUPPORTED_TYPES:
+        return guessed
+    return said_by_llm or guessed
+
+
+def _with_keyword_guesses(
+    text: str, pending: list[FieldView], answers: dict[str, str]
+) -> None:
+    """LLM 沒取出的「行李怎麼不見」與「延誤原因」，由程式依關鍵字補上（就地更新 `answers`）。"""
+    if any(f.key == CAUSE_KEY for f in pending) and CAUSE_KEY not in answers:
+        if cause := flow.guess_cause(text):
+            answers[CAUSE_KEY] = cause
+    reason_field = next((f for f in pending if f.key == flow.REASON_KEY), None)
+    if reason_field and flow.REASON_KEY not in answers:
+        if reason := flow.guess_reason(text, reason_field):
+            answers[flow.REASON_KEY] = reason
+
+
+def _with_backfilled_date(
+    ctx: IncidentContext,
+    text: str,
+    known: dict[str, str],
+    answers: dict[str, str],
+    type_code: str,
+    updates: list[FactUpdate],
+) -> list[FactUpdate]:
+    """事故日期答過「不知道」（算已回答，不會再問）：這句話給了日期就回填（#451）。
+
+    回填的日期取代這輪原本要寫的事故日期；用實際起飛日期推定的另記一筆。"""
+    backfill = _date_backfill(ctx, text, known, answers, type_code, asking_planned=True)
+    if not backfill:
+        return updates
+    label = next(
+        (
+            f.name
+            for f in flow.required_fields(ctx, type_code)
+            if f.key == PLANNED_DATE_KEY
+        ),
+        "事故發生日期",
+    )
+    known[PLANNED_DATE_KEY] = backfill.date
+    updates = [u for u in updates if u.fact_key != PLANNED_DATE_KEY]
+    updates.append(
+        FactUpdate(fact_key=PLANNED_DATE_KEY, label=label, value=backfill.date)
+    )
+    return updates + _date_inferred_fact(backfill, known)
+
+
 class TurnState(TypedDict):
     """LangGraph 在節點之間傳遞的狀態。每輪重建，不存 checkpoint（spec #128）。"""
 
@@ -707,24 +813,18 @@ class IncidentAgentV1:
         if result.new_situation:
             reply = IncidentReply(message=NEW_SITUATION_MESSAGE)
             return {"reply": reply, "updates": [], "type_code": type_code}
-        answers = _with_explicit_date(
-            ctx, state["text"], dict(result.answers), fields, current=False
+        answers, backfill = _revised_answers(
+            ctx,
+            state["text"],
+            known,
+            result.answers,
+            fields,
+            type_code,
+            fill_dates=True,
         )
-        # 事故日期缺或「不知道」：先回填，後面的實際日期預設與「隔天」換算才有原定日期可用（#451）
-        backfill = _date_backfill(ctx, state["text"], known, answers, type_code)
-        if backfill:
-            answers[PLANNED_DATE_KEY] = backfill.date
-        if any(f.key == ACTUAL_DATE_KEY for f in fields):
-            answers = _default_actual_date(
-                known, answers
-            )  # 模型取出的時間也補日期（#433）
-        answers = _with_relative_date(state["text"], known, answers, fields)
-        updates = _apply_changes(fields, answers, known)
-        if any(u.fact_key == PLANNED_DATE_KEY for u in updates):
-            updates += _date_inferred_fact(backfill, known)
-        if not updates and type_code == flow.FLIGHT_DELAY:
-            if fix := _stated_hours_fix(state["text"], known):
-                updates = [fix]
+        updates = _revision_updates(
+            state["text"], known, answers, fields, type_code, backfill
+        )
         if not updates:
             verdict = await self._classify(ctx, state["masked"])
             if verdict == "unrelated":
@@ -800,16 +900,7 @@ class IncidentAgentV1:
             ExtractResult() if skip_llm else await self._extract(masked, candidates)
         )
         if type_code is None:
-            # LLM 回支援的類型就用 LLM 的；回不支援的（或沒回），但關鍵字猜得到支援的類型就用關鍵字的
-            # （「我骨折了」LLM 可能回不支援的類型，#548）；兩個都不支援才往下回固定訊息
-            guessed = flow.guess_type(text)
-            type_code = (
-                result.event_type
-                if result.event_type in flow.SUPPORTED_TYPES
-                else guessed
-                if guessed in flow.SUPPORTED_TYPES
-                else result.event_type or guessed
-            )
+            type_code = _decide_type(result.event_type, text)
             if type_code not in flow.SUPPORTED_TYPES:
                 # 只支援班機延誤與行李遺失（#231）；其他狀況照規格 7.2 回固定訊息，不建立事故
                 return {"reply": IncidentReply(message=UNSUPPORTED_MESSAGE)}
@@ -850,48 +941,20 @@ class IncidentAgentV1:
                 if f.key in known and f.key != flow.EVENT_TYPE_KEY
             ]
             fixes = await self._revise(masked, done)
-            fixed = _with_explicit_date(
-                ctx, text, dict(fixes.answers), done, current=False
+            fixed, _ = _revised_answers(
+                ctx, text, known, fixes.answers, done, type_code, fill_dates=False
             )
-            fixed = _with_relative_date(text, known, fixed, done)
-            revised = _apply_changes(done, fixed, known)
-            if not revised and type_code == flow.FLIGHT_DELAY:
-                if fix := _stated_hours_fix(text, known):
-                    revised = [fix]
+            revised = _revision_updates(text, known, fixed, done, type_code, None)
             updates += revised
 
-        if any(f.key == CAUSE_KEY for f in pending) and CAUSE_KEY not in answers:
-            if cause := flow.guess_cause(text):
-                answers[CAUSE_KEY] = cause
-
-        reason_field = next((f for f in pending if f.key == flow.REASON_KEY), None)
-        if reason_field and flow.REASON_KEY not in answers:
-            if reason := flow.guess_reason(text, reason_field):
-                answers[flow.REASON_KEY] = reason
+        _with_keyword_guesses(text, pending, answers)
 
         for f in pending:
             value = answers.get(f.key)
             if value:
                 known[f.key] = value
                 updates.append(FactUpdate(fact_key=f.key, label=f.name, value=value))
-        if backfill := _date_backfill(
-            ctx, text, known, answers, type_code, asking_planned=True
-        ):
-            # 事故日期答過「不知道」（算已回答，不會再問）：這句話給了日期就回填（#451）
-            label = next(
-                (
-                    f.name
-                    for f in flow.required_fields(ctx, type_code)
-                    if f.key == PLANNED_DATE_KEY
-                ),
-                "事故發生日期",
-            )
-            known[PLANNED_DATE_KEY] = backfill.date
-            updates = [u for u in updates if u.fact_key != PLANNED_DATE_KEY]
-            updates.append(
-                FactUpdate(fact_key=PLANNED_DATE_KEY, label=label, value=backfill.date)
-            )
-            updates += _date_inferred_fact(backfill, known)
+        updates = _with_backfilled_date(ctx, text, known, answers, type_code, updates)
         if not revised:
             self._give_up_on_stuck(ctx, type_code, known, updates)
         return {
